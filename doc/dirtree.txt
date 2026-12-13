@@ -1,0 +1,192 @@
+*dirtree.txt*  A tree view for Neovim's built-in directory browser
+
+==============================================================================
+CONTENTS                                                    *dirtree-contents*
+
+  1. Introduction ............................ |dirtree-intro|
+  2. Setup ................................... |dirtree-setup|
+  3. Keys .................................... |dirtree-keys|
+  4. Options ................................. |dirtree-options|
+  5. Highlights .............................. |dirtree-highlights|
+  6. Coming from netrw ....................... |dirtree-netrw|
+  7. How it works ............................ |dirtree-internals|
+
+==============================================================================
+1. INTRODUCTION                                                *dirtree-intro*
+
+Neovim lists a directory when you |:edit| it, one level at a time (|dir|).
+dirtree turns that listing into a tree: directories expand and collapse in
+place, with indent guides and file icons.
+
+dirtree uses dir's own buffers, so dir's keys (`-`, `R`, `a`, `o`) keep
+working. Like dir, it is read-only: there are no file operations.
+
+Requirements: Neovim 0.13 or later. Icons need nvim-web-devicons
+(https://github.com/nvim-tree/nvim-web-devicons) and a Nerd Font.
+
+==============================================================================
+2. SETUP                                                       *dirtree-setup*
+
+dirtree does nothing until you call |dirtree.setup()|.
+
+                                                             *dirtree.setup()*
+require('dirtree').setup({opts})
+    Turns dirtree on with {opts} (see |dirtree-options|), merged with the
+    defaults. Call it again to change options; listings already open are
+    re-rendered. Listings opened before the first call are picked up too, so
+    dirtree can be loaded late, e.g. by a plugin manager.
+
+    Raises an error naming the key for an invalid or unknown option.
+
+With lazy.nvim, `opts` calls setup() for you: >lua
+    {
+      'lewis262626/dirtree.nvim',
+      dependencies = { 'nvim-tree/nvim-web-devicons' },
+      opts = {},
+    }
+<
+With |vim.pack|: >lua
+    vim.pack.add({
+      'https://github.com/nvim-tree/nvim-web-devicons',
+      'https://github.com/lewis262626/dirtree.nvim',
+    })
+    require('dirtree').setup()
+<
+Run |:checkhealth| dirtree to check your setup.
+
+==============================================================================
+3. KEYS                                                         *dirtree-keys*
+
+Buffer-local keys in directory listings. dirtree sets no global keys.
+
+  Key     Action            ~
+  <CR>    `toggle`          Open a file, or expand / collapse a directory
+  l       `expand`          Expand a directory; if already expanded, move to
+                          its first entry. On a file, open it.
+  h       `collapse`        Collapse an expanded directory; otherwise
+                          collapse the parent and move the cursor to it
+  gn      `set_root`        Make the directory under the cursor the root
+  W       `collapse_all`    Collapse everything under the root
+  g.      `toggle_hidden`   Show / hide entries matching |dirtree-hidden|
+
+dir's own keys keep working on nested entries:
+
+  -       Up one level. Expansions are kept; the cursor lands on the old
+          root.
+  R       Reload. Expansions are kept.
+  a  o    Open in a vertical / horizontal split; focus stays in the listing.
+
+Expansions are shared by all listings in the session: a directory expanded
+in one listing is expanded wherever it appears.
+
+                                                            *dirtree-<Plug>*
+Each action is also a <Plug> mapping, for use in your own keymaps:
+`<Plug>(dirtree-toggle)`, `<Plug>(dirtree-expand)`, `<Plug>(dirtree-collapse)`,
+`<Plug>(dirtree-set-root)`, `<Plug>(dirtree-collapse-all)`,
+`<Plug>(dirtree-toggle-hidden)`. They do nothing outside a listing.
+
+To open a file's directory with `-` from any buffer, as in oil.nvim: >lua
+    vim.keymap.set('n', '-', '<Plug>(nvim-dir-up)')
+<
+==============================================================================
+4. OPTIONS                                                   *dirtree-options*
+
+Defaults: >lua
+    require('dirtree').setup({
+      icons = true,
+      names = 'basename',
+      guides = true,
+      hidden = {
+        show = true,
+        patterns = { '^%.' },
+      },
+      keymaps = {
+        ['<CR>'] = 'toggle',
+        l = 'expand',
+        h = 'collapse',
+        gn = 'set_root',
+        W = 'collapse_all',
+        ['g.'] = 'toggle_hidden',
+      },
+    })
+<
+                                                               *dirtree-icons*
+icons ~
+    `true`: icons from nvim-web-devicons, and Nerd Font folder icons. If
+    nvim-web-devicons isn't installed, dirtree warns once and draws the tree
+    without icons. `false`: no icons; directories keep their trailing `/`.
+    mini.icons users can call `MiniIcons.mock_nvim_web_devicons()`.
+
+                                                               *dirtree-names*
+names ~
+    How each entry is named:
+      `'basename'`  `io.py`
+      `'relative'`  `src/utils/io.py`, the path from the root
+      `'full'`      `~/proj/src/utils/io.py`
+
+                                                              *dirtree-guides*
+guides ~
+    Draw indent guides (`│` and `└`).
+
+                                                              *dirtree-hidden*
+hidden ~
+    `show`: whether entries matching `patterns` are listed at startup.
+    `g.` toggles it for the session.
+    `patterns`: Lua patterns (|lua-patterns|) matched against entry names. A
+    list you pass replaces the default list.
+
+                                                             *dirtree-keymaps*
+keymaps ~
+    Maps a key to an action name from |dirtree-keys|. Set a key to `false`
+    to remove it, e.g. to keep dir's own <CR>: >lua
+        keymaps = { ['<CR>'] = false, o = 'toggle' }
+<
+==============================================================================
+5. HIGHLIGHTS                                             *dirtree-highlights*
+
+Each group links to a core group by default; colorschemes can override them.
+
+  Group               Default link    Used for ~
+  DirTreeDirectory    Directory       directory names
+  DirTreeFolderIcon   Directory       folder icons
+  DirTreeHidden       Dimmed          names starting with "."
+  DirTreeIndent       NonText         indent guides
+  DirTreePath         Dimmed          parent paths with `names` relative/full
+  DirTreeExecutable   Dimmed          the `*` after executables
+  DirTreeSymlink      Dimmed          `-> target` after symlinks
+
+==============================================================================
+6. COMING FROM NETRW                                           *dirtree-netrw*
+
+  netrw                     dirtree ~
+  <CR> (tree style)         <CR>
+  <S-CR>                    h
+  -                         -
+  gn                        gn
+  gh                        g.
+  <C-l>                     R
+  v, o (focus moves)        a, o (focus stays in the listing)
+  R, d, D, %, mf...         not supported: dir is read-only
+
+Neovim 0.13 still loads netrw's commands (`:Explore`, `:Lexplore`, ...)
+alongside dir. To remove them: >lua
+    vim.g.loaded_netrwPlugin = 1
+<
+==============================================================================
+7. HOW IT WORKS                                            *dirtree-internals*
+
+On each |DirReadPost|, dirtree inserts the entries of expanded directories
+into dir's listing as paths relative to it: `src/`, `src/utils/`,
+`src/utils/io.py`. dir resolves the line under the cursor against the
+buffer name, so its own keys open nested entries. A decoration provider
+(|dir-decorate|) hides the parent path and draws guides and icons.
+
+So: |getline()| on a nested entry returns its relative path, and |/|
+searches match the hidden parent paths too.
+
+Your own |DirReadPost| handlers (|dir-render|) that sort or filter the
+listing should be registered before |dirtree.setup()| is called, so they act
+on dir's top-level entries. |:checkhealth| dirtree warns about handlers
+registered after it.
+
+ vim:tw=78:ts=8:ft=help:norl:
