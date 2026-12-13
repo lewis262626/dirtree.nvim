@@ -1,24 +1,21 @@
 # dirtree.nvim
 
-A tree view for Neovim's built-in directory browser.
+[![CI](https://github.com/lewis262626/dirtree.nvim/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/lewis262626/dirtree.nvim/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/lewis262626/dirtree.nvim?sort=semver&label=release)](https://github.com/lewis262626/dirtree.nvim/tags)
+[![Neovim 0.13+](https://img.shields.io/badge/Neovim-0.13%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io)
+[![Lua](https://img.shields.io/badge/Made%20with-Lua-2C2D72?logo=lua&logoColor=white)](https://www.lua.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Status: v0.1, unreleased.** See [PLAN.md](PLAN.md) for the design and
-> what's next (a netrw-style sidebar).
+A tree view for Neovim's built-in directory browser.
 
 Neovim 0.13 lists a directory when you `:edit` it (`:help dir`), one level at a
 time. dirtree.nvim turns that listing into a tree: folders expand and collapse
 in place, with indent guides and file icons. It uses dir's own buffers and keys,
 so `-`, `R`, `a` and `o` keep working as before.
 
-```
-  docs
-  src
- │  utils
- │ │  helpers.py
- │ └  io.py
- └  main.py
- 󰂺 README.md
-```
+<p align="center">
+  <img src="assets/tree.png" alt="dirtree showing this repository as a tree, with icons and indent guides" width="560">
+</p>
 
 ## Requirements
 
@@ -114,6 +111,17 @@ require('dirtree').setup({
 `names` shows each entry as its name (`io.py`), its path from the root
 (`src/utils/io.py`), or its full path (`~/proj/src/utils/io.py`).
 
+<table>
+  <tr>
+    <th><code>names = 'relative'</code></th>
+    <th><code>icons = false</code></th>
+  </tr>
+  <tr>
+    <td><img src="assets/names-relative.png" alt="Entries shown as paths relative to the root" width="400"></td>
+    <td><img src="assets/no-icons.png" alt="The tree without icons; directories end in a slash" width="400"></td>
+  </tr>
+</table>
+
 Check your setup with `:checkhealth dirtree`. Full docs: `:help dirtree`.
 
 ## Coming from netrw
@@ -131,7 +139,14 @@ Check your setup with `:checkhealth dirtree`. Full docs: `:help dirtree`.
 
 Neovim 0.13 still loads netrw's commands (`:Explore`, `:Lexplore`, ...)
 alongside dir. To remove them, add `vim.g.loaded_netrwPlugin = 1` to your
-config. A sidebar like `:Lexplore` is planned for v0.2.
+config.
+
+## Roadmap
+
+- **v0.2**: a sidebar like netrw's `:Lexplore` (`:DirTree toggle`, reveal the
+  current file, close when it's the last window).
+- Later, if people ask: a netrw keymap preset, sort modes, collapsing
+  single-child directory chains.
 
 ## Highlights
 
@@ -148,3 +163,10 @@ make test   # clones pinned test dependencies into deps/, runs mini.test
 
 Rendering is tested with screenshots in `tests/screenshots/`. To update one
 after an intended change, delete it and rerun `make test`.
+
+The README images in `assets/` come from `scripts/screenshots.sh` (needs
+tmux, ImageMagick and a monospaced Nerd Font).
+
+## License
+
+[MIT](LICENSE)
