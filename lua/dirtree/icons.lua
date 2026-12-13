@@ -4,7 +4,8 @@ local M = {}
 
 local FOLDER_CLOSED, FOLDER_OPEN = '\u{e5ff}', '\u{e5fe}'
 
----@type table|false|nil nil: not looked up yet, false: not installed
+--- nil: not looked up yet; false: not installed.
+---@type table|false|nil
 local devicons
 
 ---@type table<string, [string, string]>
@@ -36,6 +37,9 @@ function M.get(name, is_dir, is_open)
   end
   local hit = cache[name]
   if not hit then
+    if not devicons then
+      return '', 'Normal'
+    end
     local icon, hl = devicons.get_icon(name, name:match('%.([^.]+)$'), { default = true })
     hit = { icon or '', hl or 'Normal' }
     cache[name] = hit

@@ -4,6 +4,7 @@
 --- filter the listing can't misalign the decorations.
 
 local api, fn = vim.api, vim.fn
+local bit = require('bit')
 
 local tree = require('dirtree.tree')
 
@@ -148,7 +149,8 @@ local function draw_row(buf, row_nr)
     chunks[#chunks + 1] = { row.guide, 'DirTreeIndent' }
   end
   if icons_on then
-    local icon, hl = require('dirtree.icons').get(row.name, row.is_dir, tree.expanded[row.path] ~= nil)
+    local icon, hl =
+      require('dirtree.icons').get(row.name, row.is_dir, tree.expanded[row.path] ~= nil)
     chunks[#chunks + 1] = { icon .. ' ', hl }
   end
   if opts.names == 'full' then

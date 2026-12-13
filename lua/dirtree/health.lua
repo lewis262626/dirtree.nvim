@@ -30,11 +30,13 @@ function M.check()
   health.ok('setup() called')
 
   local options = require('dirtree.config').options
-  health.info(('options: icons = %s, names = %q, guides = %s'):format(
-    tostring(options.icons),
-    options.names,
-    tostring(options.guides)
-  ))
+  health.info(
+    ('options: icons = %s, names = %q, guides = %s'):format(
+      tostring(options.icons),
+      options.names,
+      tostring(options.guides)
+    )
+  )
 
   if options.icons then
     if pcall(require, 'nvim-web-devicons') then
@@ -47,7 +49,11 @@ function M.check()
     end
   end
 
-  for module, name in pairs({ oil = 'oil.nvim', ['neo-tree'] = 'neo-tree.nvim', ['nvim-tree'] = 'nvim-tree.lua' }) do
+  for module, name in pairs({
+    oil = 'oil.nvim',
+    ['neo-tree'] = 'neo-tree.nvim',
+    ['nvim-tree'] = 'nvim-tree.lua',
+  }) do
     if package.loaded[module] then
       health.warn(name .. ' is loaded and may also take over directory buffers')
     end

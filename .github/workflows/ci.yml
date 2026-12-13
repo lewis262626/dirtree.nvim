@@ -36,6 +36,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Neovim's runtime provides the `vim.*` type definitions (.luarc.json).
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+      - run: echo "VIMRUNTIME=$(nvim --clean --headless -c 'lua io.write(vim.env.VIMRUNTIME)' -c q)" >> "$GITHUB_ENV"
       - uses: mrcjkb/lua-typecheck-action@v0
         with:
           directories: lua

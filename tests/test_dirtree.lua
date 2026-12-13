@@ -51,10 +51,7 @@ end
 
 T['setup']['rejects bad options with the key name'] = function()
   local function err(opts)
-    return child.lua(
-      'local ok, e = pcall(require("dirtree").setup, ...); return e',
-      { opts }
-    )
+    return child.lua('local ok, e = pcall(require("dirtree").setup, ...); return e', { opts })
   end
   expect.no_equality(err({ icons = 'yes' }):find('dirtree.icons', 1, true), nil)
   expect.no_equality(err({ names = 'long' }):find('dirtree.names', 1, true), nil)
@@ -83,7 +80,10 @@ T['keys'] = new_set({
 T['keys']['<CR> expands and collapses a directory in place'] = function()
   H.goto_line(child, 'src/')
   child.type_keys('<CR>')
-  eq(H.lines(child), { 'docs/', 'src/', 'src/utils/', 'src/main.py', '.gitignore', 'README.md', 'link.md', 'run.sh' })
+  eq(
+    H.lines(child),
+    { 'docs/', 'src/', 'src/utils/', 'src/main.py', '.gitignore', 'README.md', 'link.md', 'run.sh' }
+  )
   eq(H.current_line(child), 'src/')
   child.type_keys('<CR>')
   eq(H.lines(child), TOP)
@@ -178,7 +178,9 @@ T['keys']['a opens a nested file in a split (dir resolves relative lines)'] = fu
   child.type_keys('a')
   eq(#child.api.nvim_list_wins(), 2)
   eq(H.bufname(child), root) -- focus stays in the listing
-  local names = child.lua_get('vim.tbl_map(function(w) return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(w)) end, vim.api.nvim_list_wins())')
+  local names = child.lua_get(
+    'vim.tbl_map(function(w) return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(w)) end, vim.api.nvim_list_wins())'
+  )
   expect.no_equality(vim.tbl_contains(names, root .. '/src/main.py'), false)
 end
 

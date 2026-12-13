@@ -18,7 +18,14 @@ function H.fixture()
   for _, dir in ipairs({ 'docs', 'src/utils' }) do
     vim.fn.mkdir(root .. '/' .. dir, 'p')
   end
-  for _, file in ipairs({ 'docs/guide.md', 'src/main.py', 'src/utils/helpers.py', 'src/utils/io.py', '.gitignore', 'README.md' }) do
+  for _, file in ipairs({
+    'docs/guide.md',
+    'src/main.py',
+    'src/utils/helpers.py',
+    'src/utils/io.py',
+    '.gitignore',
+    'README.md',
+  }) do
     vim.fn.writefile({}, root .. '/' .. file)
   end
   vim.fn.writefile({ '#!/bin/sh' }, root .. '/run.sh')
