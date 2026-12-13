@@ -45,3 +45,4 @@ jobs:
       - uses: mrcjkb/lua-typecheck-action@v0
         with:
           directories: lua
+          configpath: .luarc.json

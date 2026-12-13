@@ -8,7 +8,7 @@ local FOLDER_CLOSED, FOLDER_OPEN = '\u{e5ff}', '\u{e5fe}'
 ---@type table|false|nil
 local devicons
 
----@type table<string, [string, string]>
+---@type table<string, string[]> name -> { icon, highlight group }
 local cache = {}
 
 --- Whether icons can be drawn. Warns once if nvim-web-devicons is missing.
