@@ -8,6 +8,7 @@
     "checkThirdParty": false
   },
   "diagnostics": {
-    "globals": ["vim"]
+    "globals": ["vim"],
+    "libraryFiles": "Disable"
   }
 }

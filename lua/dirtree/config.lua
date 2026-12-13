@@ -74,10 +74,15 @@ local function validate(opts)
     end
     check('hidden.show', opts.hidden.show, 'boolean')
     check('hidden.patterns', opts.hidden.patterns, function(v)
-      return vim.islist(v)
-        and vim.iter(v):all(function(p)
-          return type(p) == 'string'
-        end)
+      if not vim.islist(v) then
+        return false
+      end
+      for _, p in ipairs(v) do
+        if type(p) ~= 'string' then
+          return false
+        end
+      end
+      return true
     end, 'list of Lua patterns')
   end
   check('keymaps', opts.keymaps, 'table')

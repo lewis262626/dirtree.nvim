@@ -42,7 +42,23 @@ jobs:
           neovim: true
           version: stable
       - run: echo "VIMRUNTIME=$(nvim --clean --headless -c 'lua io.write(vim.env.VIMRUNTIME)' -c q)" >> "$GITHUB_ENV"
-      - uses: mrcjkb/lua-typecheck-action@v0
-        with:
-          directories: lua
-          configpath: .luarc.json
+      # The latest release: older ones can't parse Neovim 0.13's annotations.
+      - name: Install lua-language-server
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/luals"
+          gh release download --repo LuaLS/lua-language-server --pattern '*-linux-x64.tar.gz' --output - \
+            | tar -xz -C "$RUNNER_TEMP/luals"
+          echo "$RUNNER_TEMP/luals/bin" >> "$GITHUB_PATH"
+      - name: Check
+        run: |
+          lua-language-server --version
+          lua-language-server --check "$PWD/lua" --configpath "$PWD/.luarc.json" \
+            --checklevel=Warning --check_out_path "$RUNNER_TEMP/check.json"
+          # No report file means the check didn't run: fail rather than pass silently.
+          test -f "$RUNNER_TEMP/check.json"
+          if ! jq -e 'length == 0' "$RUNNER_TEMP/check.json" >/dev/null; then
+            jq . "$RUNNER_TEMP/check.json"
+            exit 1
+          fi

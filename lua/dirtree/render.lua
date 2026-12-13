@@ -199,6 +199,8 @@ function M.setup_provider()
     end,
     on_range = function(_, _, buf, row)
       draw_row(buf, row)
+      -- "skip_row": call again from the next row (:help nvim_set_decoration_provider()).
+      ---@diagnostic disable-next-line: return-type-mismatch
       return row + 1
     end,
   })
